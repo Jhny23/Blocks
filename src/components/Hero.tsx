@@ -11,7 +11,7 @@ export default function Hero() {
   const mouseY = useRef(0);
 
   useEffect(() => {
-    /* ── Custom cursor ── */
+    /* -- Custom cursor -- */
     const dot  = cursorDotRef.current;
     const ring = cursorRingRef.current;
     if (!dot || !ring) return;
@@ -19,8 +19,8 @@ export default function Hero() {
     const onMove = (e: MouseEvent) => {
       mouseX.current = e.clientX;
       mouseY.current = e.clientY;
-      dot.style.left = `${e.clientX}px`;
-      dot.style.top  = `${e.clientY}px`;
+      dot.style.left = e.clientX + "px";
+      dot.style.top  = e.clientY + "px";
     };
 
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -29,8 +29,8 @@ export default function Hero() {
     const animRing = () => {
       ringX.current = lerp(ringX.current, mouseX.current, 0.1);
       ringY.current = lerp(ringY.current, mouseY.current, 0.1);
-      ring.style.left = `${ringX.current}px`;
-      ring.style.top  = `${ringY.current}px`;
+      ring.style.left = ringX.current + "px";
+      ring.style.top  = ringY.current + "px";
       rafId = requestAnimationFrame(animRing);
     };
     rafId = requestAnimationFrame(animRing);
@@ -49,7 +49,7 @@ export default function Hero() {
     };
   }, []);
 
-  /* ── Scroll reveal ── */
+  /* -- Scroll reveal -- */
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
     const io  = new IntersectionObserver(
@@ -65,35 +65,52 @@ export default function Hero() {
   const stats = [
     { value: "47+",  label: "Brands Scaled" },
     { value: "$24M", label: "Revenue Generated" },
-    { value: "3.2×", label: "Avg. ROAS" },
+    { value: "3.2x", label: "Avg. ROAS" },
     { value: "92%",  label: "Client Retention" },
+  ];
+
+  type NodeDot = {
+    size: number;
+    accent: boolean;
+    top?: string;
+    left?: string;
+    right?: string;
+    bottom?: string;
+  };
+
+  const nodeDots: NodeDot[] = [
+    { top: "0px",    left: "50%",  size: 4, accent: true  },
+    { top: "50%",    left: "0px",  size: 3, accent: false },
+    { bottom: "0px", left: "50%",  size: 4, accent: false },
+    { top: "50%",    right: "0px", size: 3, accent: true  },
+    { top: "15%",    right: "15%", size: 2, accent: true  },
+    { bottom: "15%", left: "15%",  size: 2, accent: false },
   ];
 
   return (
     <>
-      {/* ── Custom cursor ── */}
+      {/* -- Custom cursor -- */}
       <div ref={cursorDotRef}  className="cursor-dot"  aria-hidden />
       <div ref={cursorRingRef} className="cursor-ring" aria-hidden />
 
       <section className="relative min-h-screen flex items-end overflow-hidden noise bg-[var(--bg-primary)]">
 
-        {/* ── Background grid ── */}
+        {/* -- Background grid -- */}
         <div className="absolute inset-0 bg-grid opacity-100" />
 
-        {/* ── Ambient orbs ── */}
+        {/* -- Ambient orbs -- */}
         <div className="orb orb-accent w-[700px] h-[700px] -top-20 -right-40 opacity-80" />
         <div className="orb orb-warm  w-[500px] h-[500px] bottom-0 -left-24 opacity-60" style={{ animationDelay: "-12s" }} />
 
-        {/* ── Thin horizontal rule — top ── */}
+        {/* -- Thin horizontal rule - top -- */}
         <div
           className="absolute top-[88px] left-0 right-0 h-px bg-[var(--border-subtle)] line-expand"
           style={{ animationDelay: "0.8s" }}
         />
 
-        {/* ── Right column — abstract mark ── */}
+        {/* -- Right column - abstract mark -- */}
         <div className="absolute right-0 top-0 bottom-0 w-[45%] hidden lg:flex items-center justify-center pointer-events-none">
 
-          {/* Large outlined letterform / geometric mark */}
           <div className="relative flex items-center justify-center">
             {/* Outer ring */}
             <div
@@ -120,20 +137,12 @@ export default function Hero() {
               <line x1="0"   y1="220" x2="440" y2="220" stroke="white" strokeWidth="0.5" />
               <line x1="0"   y1="0"   x2="440" y2="440" stroke="var(--accent)" strokeWidth="0.5" />
               <line x1="440" y1="0"   x2="0"   y2="440" stroke="var(--accent)" strokeWidth="0.5" />
-              {/* Arc segments */}
               <path d="M 220 20 A 200 200 0 0 1 420 220" stroke="white" strokeWidth="0.5" fill="none" />
               <path d="M 20 220 A 200 200 0 0 1 220 420" stroke="var(--accent)" strokeWidth="0.5" fill="none" opacity="0.6" />
             </svg>
 
             {/* Node dots */}
-            {[
-              { top: "0px",    left: "50%",  size: 4, accent: true  },
-              { top: "50%",    left: "0px",  size: 3, accent: false },
-              { bottom: "0px", left: "50%",  size: 4, accent: false },
-              { top: "50%",    right: "0px", size: 3, accent: true  },
-              { top: "15%",    right: "15%", size: 2, accent: true  },
-              { bottom: "15%", left: "15%",  size: 2, accent: false },
-            ].map((node, i) => (
+            {nodeDots.map((node, i) => (
               <div
                 key={i}
                 className="absolute rounded-full"
@@ -144,8 +153,8 @@ export default function Hero() {
                   opacity: node.accent ? 0.7 : 0.3,
                   top:    node.top,
                   left:   node.left,
-                  right:  (node as any).right,
-                  bottom: (node as any).bottom,
+                  right:  node.right,
+                  bottom: node.bottom,
                   transform: "translate(-50%, -50%)",
                   boxShadow: node.accent ? "0 0 12px var(--accent)" : "none",
                 }}
@@ -161,7 +170,6 @@ export default function Hero() {
                 borderRadius: "4px",
               }}
             >
-              {/* Inner cross */}
               <div className="w-px h-6 bg-[var(--accent)] opacity-60 absolute" />
               <div className="w-6 h-px bg-[var(--accent)] opacity-60 absolute" />
             </div>
@@ -179,7 +187,7 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* ── Main content ── */}
+        {/* -- Main content -- */}
         <div className="relative z-10 container-site w-full pb-20 pt-40">
           <div className="max-w-[640px] lg:max-w-[55%]">
 
@@ -189,7 +197,7 @@ export default function Hero() {
               <span className="type-label">Strategic Growth Partner</span>
             </div>
 
-            {/* Headline — mixed type pairing */}
+            {/* Headline */}
             <h1 className="mb-8">
               <span className="enter enter-2 block type-display text-[clamp(3.5rem,8vw,6.5rem)] text-gradient-white leading-[1.0]">
                 We help brands
@@ -223,7 +231,7 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* ── Stats bar ── */}
+          {/* -- Stats bar -- */}
           <div
             className="enter enter-5 mt-24 pt-8 grid grid-cols-2 md:grid-cols-4 gap-8"
             style={{ borderTop: "1px solid var(--border-subtle)" }}
@@ -248,10 +256,10 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* ── Scroll cue ── */}
+        {/* -- Scroll cue -- */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none">
           <div
-            className="w-px h-14 origin-top animate-[scaleY_2s_ease-in-out_infinite_alternate]"
+            className="w-px h-14 origin-top"
             style={{
               background: "linear-gradient(to bottom, var(--text-muted), transparent)",
               animation: "scroll-line 2s ease-in-out infinite",
